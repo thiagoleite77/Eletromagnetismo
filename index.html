@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Projeto de Transformador Abaixador</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <main class="container">
+
+    <header class="hero">
+      <span class="tag">Eletromagnetismo</span>
+      <h1>Simulador de Transformador Abaixador</h1>
+      <p>
+        Projeto de um transformador de <strong>127V para 12V</strong>,
+        suportando <strong>2A no secundário</strong>.
+      </p>
+    </header>
+
+    <section class="card">
+      <h2>Representação do Circuito</h2>
+
+      <div class="diagram">
+        <div class="source">
+          <span id="vpCircuito">127V AC</span>
+          <small>Primário</small>
+        </div>
+
+        <div class="wire"></div>
+
+        <div class="coil primary-coil" id="bobinaPrimaria"></div>
+
+        <div class="core">
+          <span>Núcleo</span>
+        </div>
+
+        <div class="coil secondary-coil" id="bobinaSecundaria"></div>
+
+        <div class="wire"></div>
+
+        <div class="load">
+          <span id="vsCircuito">12V AC</span>
+          <small id="isCircuito">2A</small>
+        </div>
+      </div>
+
+      <p class="diagram-text" id="tipoTransformador">
+        Transformador abaixador: o secundário possui menos espiras que o primário.
+      </p>
+    </section>
+
+    <section class="card">
+      <h2>Dados de Entrada</h2>
+
+      <div class="grid">
+        <div class="input-group">
+          <label>Tensão Primária Vp</label>
+          <input type="number" id="vp" value="127">
+        </div>
+
+        <div class="input-group">
+          <label>Tensão Secundária Vs</label>
+          <input type="number" id="vs" value="12">
+        </div>
+
+        <div class="input-group">
+          <label>Corrente Secundária Is</label>
+          <input type="number" id="is" value="2">
+        </div>
+
+        <div class="input-group">
+          <label>Frequência</label>
+          <input type="number" id="freq" value="60">
+        </div>
+
+        <div class="input-group">
+          <label>Rendimento</label>
+          <select id="rendimento">
+            <option value="0.75">75%</option>
+            <option value="0.80" selected>80%</option>
+            <option value="0.85">85%</option>
+            <option value="0.90">90%</option>
+          </select>
+        </div>
+
+        <div class="input-group">
+          <label>Densidade Magnética</label>
+          <select id="b">
+            <option value="8000">8000</option>
+            <option value="10000" selected>10000</option>
+            <option value="12000">12000</option>
+          </select>
+        </div>
+
+        <div class="input-group">
+          <label>Densidade de Corrente</label>
+          <select id="densidade">
+            <option value="2">Sem ventilação - 2 A/mm²</option>
+            <option value="4" selected>Má ventilação - 4 A/mm²</option>
+            <option value="6">Ventilação regular - 6 A/mm²</option>
+            <option value="8">Boa ventilação - 8 A/mm²</option>
+          </select>
+        </div>
+      </div>
+
+      <button onclick="calcular()">Calcular Projeto</button>
+    </section>
+
+    <section class="card">
+      <h2>Resultados do Dimensionamento</h2>
+      <div id="resultados" class="result-grid"></div>
+    </section>
+
+    <section class="card">
+      <h2>Tabela de Chapas Padronizadas</h2>
+
+      <div class="table-container">
+        <table>
+          <thead>
+            <tr>
+              <th>Nº</th>
+              <th>a</th>
+              <th>b</th>
+              <th>c</th>
+              <th>d</th>
+              <th>e</th>
+              <th>Potência</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>2</td><td>2,3</td><td>1,3</td><td>1,3</td><td>3,8</td><td>7,5</td><td>50W</td></tr>
+            <tr><td>3</td><td>3,0</td><td>1,5</td><td>1,3</td><td>4,5</td><td>9,0</td><td>100W</td></tr>
+            <tr><td>4</td><td>3,5</td><td>1,8</td><td>1,8</td><td>5,3</td><td>10,7</td><td>150W</td></tr>
+            <tr><td>5</td><td>4,0</td><td>2,0</td><td>2,0</td><td>6,0</td><td>12,0</td><td>250W</td></tr>
+            <tr><td>6</td><td>4,8</td><td>2,5</td><td>2,5</td><td>7,5</td><td>14,8</td><td>500W</td></tr>
+            <tr><td>7</td><td>6,0</td><td>3,0</td><td>3,0</td><td>9,0</td><td>18,0</td><td>1000W</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <footer>
+      <p>Desenvolvido por</p>
+      <strong>Thiago Leite de Souza RA 082240032</strong>
+      <strong>João Paulo Araújo RA 082240029</strong>
+    </footer>
+
+  </main>
+
+  <script>
+    function calcular() {
+      const vp = Number(document.getElementById("vp").value);
+      const vs = Number(document.getElementById("vs").value);
+      const is = Number(document.getElementById("is").value);
+      const freq = Number(document.getElementById("freq").value);
+      const rendimento = Number(document.getElementById("rendimento").value);
+      const b = Number(document.getElementById("b").value);
+      const densidade = Number(document.getElementById("densidade").value);
+
+      atualizarCircuito(vp, vs, is);
+
+      const ps = vs * is;
+      const pp = ps / rendimento;
+      const s = Math.sqrt(pp) / 0.8;
+
+      let chapa = "";
+      let a = 0;
+
+      if (pp <= 50) {
+        chapa = "Chapa número 2";
+        a = 2.3;
+      } else if (pp <= 100) {
+        chapa = "Chapa número 3";
+        a = 3.0;
+      } else if (pp <= 150) {
+        chapa = "Chapa número 4";
+        a = 3.5;
+      } else if (pp <= 250) {
+        chapa = "Chapa número 5";
+        a = 4.0;
+      } else if (pp <= 500) {
+        chapa = "Chapa número 6";
+        a = 4.8;
+      } else {
+        chapa = "Chapa número 7";
+        a = 6.0;
+      }
+
+      const x = s / a;
+      const quantidadeChapas = Math.ceil(x / 0.03556);
+
+      const np = (Math.pow(10, 8) * vp) / (4.44 * freq * s * b);
+      const ns = (vs * np) / vp;
+
+      const ip = pp / vp;
+      const secaoPrimario = ip / densidade;
+      const secaoSecundario = is / densidade;
+      const relacao = vp / vs;
+
+      document.getElementById("resultados").innerHTML = `
+        ${criarCard("Potência no secundário", ps.toFixed(2) + " W", "Ps = Vs × Is")}
+        ${criarCard("Potência no primário", pp.toFixed(2) + " W", "Pp = Ps ÷ rendimento")}
+        ${criarCard("Seção do núcleo", s.toFixed(2) + " cm²", "S = √Pp ÷ 0,8")}
+        ${criarCard("Chapa recomendada", chapa, "Selecionada pela potência")}
+        ${criarCard("Quantidade de chapas", quantidadeChapas + " chapas", "X ÷ 0,03556")}
+        ${criarCard("Espiras no primário", Math.round(np) + " espiras", "Np = fórmula empírica")}
+        ${criarCard("Espiras no secundário", Math.round(ns) + " espiras", "Ns = Vs × Np ÷ Vp")}
+        ${criarCard("Corrente no primário", ip.toFixed(2) + " A", "Ip = Pp ÷ Vp")}
+        ${criarCard("Fio do primário", secaoPrimario.toFixed(3) + " mm²", "Ip ÷ densidade")}
+        ${criarCard("Fio do secundário", secaoSecundario.toFixed(3) + " mm²", "Is ÷ densidade")}
+        ${criarCard("Relação de transformação", relacao.toFixed(2) + ":1", "Vp ÷ Vs")}
+      `;
+    }
+
+    function criarCard(titulo, valor, formula) {
+      return `
+        <div class="result-card">
+          <h3>${titulo}</h3>
+          <p>${valor}</p>
+          <span>${formula}</span>
+        </div>
+      `;
+    }
+
+    function atualizarCircuito(vp, vs, is) {
+      document.getElementById("vpCircuito").innerText = vp + "V AC";
+      document.getElementById("vsCircuito").innerText = vs + "V AC";
+      document.getElementById("isCircuito").innerText = is + "A";
+
+      const bobinaPrimaria = document.getElementById("bobinaPrimaria");
+      const bobinaSecundaria = document.getElementById("bobinaSecundaria");
+      const tipoTransformador = document.getElementById("tipoTransformador");
+
+      bobinaPrimaria.innerHTML = "";
+      bobinaSecundaria.innerHTML = "";
+
+      let espirasPrimario = 4;
+      let espirasSecundario = 4;
+
+      if (vp > vs) {
+        espirasPrimario = 6;
+        espirasSecundario = 3;
+        tipoTransformador.innerText =
+          "Transformador abaixador: o secundário possui menos espiras que o primário.";
+      } else if (vp < vs) {
+        espirasPrimario = 3;
+        espirasSecundario = 6;
+        tipoTransformador.innerText =
+          "Transformador elevador: o secundário possui mais espiras que o primário.";
+      } else {
+        espirasPrimario = 4;
+        espirasSecundario = 4;
+        tipoTransformador.innerText =
+          "Transformador de isolamento: primário e secundário possuem tensões semelhantes.";
+      }
+
+      for (let i = 0; i < espirasPrimario; i++) {
+        bobinaPrimaria.innerHTML += "<div></div>";
+      }
+
+      for (let i = 0; i < espirasSecundario; i++) {
+        bobinaSecundaria.innerHTML += "<div></div>";
+      }
+    }
+
+    document.querySelectorAll("input, select").forEach(campo => {
+      campo.addEventListener("input", calcular);
+      campo.addEventListener("change", calcular);
+    });
+
+    calcular();
+  </script>
+
+</body>
+</html>

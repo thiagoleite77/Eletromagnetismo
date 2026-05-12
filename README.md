@@ -1,4 +1,5 @@
 # Step-Down Transformer Simulator | Simulador de Transformador Abaixador
+<img width="1882" height="897" alt="image" src="https://github.com/user-attachments/assets/9380fd06-606c-4366-80d5-c4c389054b6e" />
 
 ---
 
